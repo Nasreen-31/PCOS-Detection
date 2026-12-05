@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCOS Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🩺 PCOS Multimodal Prediction System</h1>
+            <p>Upload ultrasound image and enter clinical details for PCOS risk assessment</p>
+        </header>
+
+        <form action="/predict" method="post" enctype="multipart/form-data" class="prediction-form">
+            <!-- Image Upload Section -->
+            <div class="card">
+                <h2>Ultrasound Image</h2>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" name="image" id="imageInput" accept=".jpg,.jpeg,.png" required>
+                    <div class="upload-content">
+                        <img src="https://img.icons8.com/fluency/96/upload-to-cloud.png" alt="upload">
+                        <p>Drag and drop or click to upload</p>
+                        <span class="file-types">Supported: JPG, JPEG, PNG</span>
+                    </div>
+                </div>
+                <div id="previewArea" class="preview-area hidden">
+                    <img id="imagePreview" src="" alt="Preview">
+                    <button type="button" class="remove-btn" onclick="removeImage()">×</button>
+                </div>
+            </div>
+
+            <!-- Clinical Values Section -->
+            <div class="card">
+                <h2>Clinical Values</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="age">Age (15-50)</label>
+                        <input type="number" id="age" name="age" min="15" max="50" value="25" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bmi">BMI (10-50)</label>
+                        <input type="number" id="bmi" name="bmi" min="10" max="50" step="0.1" value="24.0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cycle">Cycle Length (20-60 days)</label>
+                        <input type="number" id="cycle" name="cycle" min="20" max="60" value="30" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lh">LH (0-20 mIU/mL)</label>
+                        <input type="number" id="lh" name="lh" min="0" max="20" step="0.1" value="5.0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fsh">FSH (0-20 mIU/mL)</label>
+                        <input type="number" id="fsh" name="fsh" min="0" max="20" step="0.1" value="5.0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ratio">LH/FSH Ratio (0-5)</label>
+                        <input type="number" id="ratio" name="ratio" min="0" max="5" step="0.1" value="1.0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="insulin">Insulin (0-50 μIU/mL)</label>
+                        <input type="number" id="insulin" name="insulin" min="0" max="50" step="0.1" value="10.0" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Symptoms Section -->
+            <div class="card">
+                <h2>Symptoms Description</h2>
+                <div class="form-group">
+                    <textarea id="symptoms" name="symptoms" rows="4" placeholder="Describe symptoms (irregular periods, weight gain, acne, hair growth, etc.)"></textarea>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="action-buttons">
+                <button type="submit" class="btn-primary">
+                    <span class="btn-text">Predict PCOS Risk</span>
+                    <span class="btn-icon">→</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Image preview functionality
+        const imageInput = document.getElementById('imageInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const previewArea = document.getElementById('previewArea');
+        const imagePreview = document.getElementById('imagePreview');
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    uploadArea.classList.add('hidden');
+                    previewArea.classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function removeImage() {
+            imageInput.value = '';
+            previewArea.classList.add('hidden');
+            uploadArea.classList.remove('hidden');
+        }
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#4a90e2';
+            uploadArea.style.backgroundColor = '#f0f7ff';
+        });
+
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ddd';
+            uploadArea.style.backgroundColor = '#f8f9fa';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ddd';
+            uploadArea.style.backgroundColor = '#f8f9fa';
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                imageInput.files = e.dataTransfer.files;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    uploadArea.classList.add('hidden');
+                    previewArea.classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Form validation
+        document.querySelector('.prediction-form').addEventListener('submit', function(e) {
+            if (!imageInput.files.length) {
+                e.preventDefault();
+                alert('Please upload an ultrasound image');
+            }
+        });
+    </script>
+</body>
+</html>

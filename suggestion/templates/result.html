@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCOS Analysis Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .back-home {
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #f0f4ff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-home:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .medical-disclaimer-banner {
+            background: #fff3cd;
+            border-left: 8px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .emergency-notice {
+            background: #f8d7da;
+            border-left: 8px solid #dc3545;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            color: #721c24;
+        }
+
+        .prediction-badge {
+            text-align: center;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 20px 0;
+            color: white;
+        }
+
+        .pcos-detected {
+            background: linear-gradient(135deg, #ff6b6b, #c44545);
+        }
+
+        .no-pcos {
+            background: linear-gradient(135deg, #51e2a5, #2e9c77);
+        }
+
+        .prediction-badge h2 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .confidence-meter {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            line-height: 30px;
+            text-align: center;
+            transition: width 1s ease;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .section-card {
+            background: #f8faff;
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .clinical-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .clinical-item {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .clinical-label {
+            color: #718096;
+            font-size: 0.9em;
+        }
+
+        .clinical-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .image-container {
+            text-align: center;
+        }
+
+        .ultrasound-image {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .symptoms-box {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .tips-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tip-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .gemini-section {
+            background: linear-gradient(135deg, #f6f9fc, #e6f0fa);
+            border-radius: 25px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .gemini-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .gemini-logo {
+            background: linear-gradient(135deg, #4285f4, #34a853, #fbbc04, #ea4335);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            color: white;
+        }
+
+        .gemini-content {
+            line-height: 1.7;
+        }
+
+        .gemini-content h3 {
+            color: #2563eb;
+            margin: 20px 0 10px;
+        }
+
+        .medical-disclaimer {
+            background: #fff3cd;
+            border-left: 8px solid #ffc107;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .consult-box {
+            background: #ffeeba;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .error-box {
+            background: linear-gradient(135deg, #f56565, #c53030);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .model-info {
+            background: #e2e8f0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .result-card {
+                padding: 20px;
+            }
+            .back-home {
+                position: static;
+                display: inline-block;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if error %}
+        <!-- Error Display -->
+        <div class="result-card">
+            <div class="error-box">
+                <h2>⚠️ Analysis Error</h2>
+                <p>{{ error }}</p>
+                <a href="/" class="btn btn-primary" style="background: white; color: #c53030;">Return to Form</a>
+            </div>
+        </div>
+        {% elif result %}
+        <!-- Results Display -->
+        <div class="result-card">
+            <div class="header">
+                <a href="/" class="back-home">← Back to Form</a>
+                <h1>AI Analysis Complete</h1>
+                <p>Powered by Gemini 2.5 Flash</p>
+            </div>
+
+            <!-- Medical Disclaimer -->
+            <div class="medical-disclaimer-banner">
+                <strong>⚠️ IMPORTANT:</strong> This is NOT a medical diagnosis. 
+                Always consult healthcare professionals.
+            </div>
+
+            <!-- Emergency Notice -->
+            <div class="emergency-notice">
+                <strong>🚨 Emergency?</strong> Severe symptoms need immediate medical attention.
+            </div>
+
+            <!-- Prediction -->
+            <div class="prediction-badge {{ 'pcos-detected' if result.prediction == 'PCOS Detected' else 'no-pcos' }}">
+                <h2>{{ result.prediction }}</h2>
+                <p>AI Confidence: {{ result.probability }}%</p>
+            </div>
+
+            <!-- Confidence Meter -->
+            <div class="confidence-meter">
+                <div class="confidence-fill" id="confidenceFill" style="width: 0%;">
+                    {{ result.probability }}% Confidence
+                </div>
+            </div>
+
+            <!-- Clinical Data and Image -->
+            <div class="grid-2">
+                <div class="section-card">
+                    <h3 style="margin-bottom: 20px;">📊 Clinical Parameters</h3>
+                    <div class="clinical-grid">
+                        {% for key, value in result.clinical_data.items() %}
+                        <div class="clinical-item">
+                            <div class="clinical-label">{{ key }}</div>
+                            <div class="clinical-value">{{ value }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h3 style="margin-bottom: 20px;">📷 Ultrasound Image</h3>
+                    <div class="image-container">
+                        <img src="data:image/png;base64,{{ result.image }}" alt="Ultrasound" class="ultrasound-image">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Symptoms -->
+            {% if result.symptoms %}
+            <div class="symptoms-box">
+                <strong>📝 Symptoms:</strong> {{ result.symptoms }}
+            </div>
+            {% endif %}
+
+            <!-- Quick Tips -->
+            {% if result.quick_tips %}
+            <div class="section-card">
+                <h3 style="margin-bottom: 20px;">💡 Quick Tips</h3>
+                <div class="tips-container">
+                    {% for tip in result.quick_tips %}
+                    <div class="tip-card">
+                        <div style="font-size: 2em; margin-bottom: 10px;">
+                            {{ tip.split()[0] if tip.split() else '💡' }}
+                        </div>
+                        <div>{{ tip }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Gemini Suggestions -->
+            {% if result.gemini_suggestions %}
+            <div class="gemini-section">
+                <div class="gemini-header">
+                    <div class="gemini-logo">✨</div>
+                    <h3>Gemini 2.5 Flash Recommendations</h3>
+                </div>
+                <div class="gemini-content">
+                    {{ result.gemini_suggestions|safe }}
+                </div>
+                {% if not result.gemini_available %}
+                <p style="color: #856404; margin-top: 15px;">
+                    ⚠️ Gemini AI not configured - showing general recommendations.
+                </p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Full Medical Disclaimer -->
+            <div class="medical-disclaimer">
+                <h3 style="margin-bottom: 15px;">⚠️ CRITICAL MEDICAL DISCLAIMER</h3>
+                <ul style="list-style: none;">
+                    <li style="margin-bottom: 10px;">• NOT a medical diagnosis - AI analysis only</li>
+                    <li style="margin-bottom: 10px;">• ALWAYS consult a healthcare provider</li>
+                    <li style="margin-bottom: 10px;">• AI can make mistakes - {{ result.probability }}% confidence is not certainty</li>
+                    <li style="margin-bottom: 10px;">• Emergency symptoms need immediate care</li>
+                </ul>
+                <div class="consult-box">
+                    <h4>👩‍⚕️ Consult These Specialists:</h4>
+                    <p>Gynecologist | Endocrinologist | Primary Care</p>
+                </div>
+            </div>
+
+            <!-- Model Info -->
+            <div class="model-info">
+                <span>🤖 MultiModal PCOS Model + Gemini 2.5 Flash</span>
+                {% if result.timestamp %}
+                <span style="margin-left: 15px;">📅 {{ result.timestamp }}</span>
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            <div class="action-buttons">
+                <a href="/" class="btn btn-primary">🔄 New Analysis</a>
+                <button onclick="window.print()" class="btn btn-secondary">🖨️ Print</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Animate confidence meter
+        window.addEventListener('load', function() {
+            {% if result and result.probability %}
+            const fill = document.getElementById('confidenceFill');
+            setTimeout(() => {
+                fill.style.width = '{{ result.probability }}%';
+            }, 100);
+            {% endif %}
+        });
+    </script>
+</body>
+</html>

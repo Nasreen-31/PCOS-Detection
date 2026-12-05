@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCOS Prediction Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🩺 PCOS Prediction Results</h1>
+        </header>
+
+        {% if error %}
+        <!-- Error Display -->
+        <div class="card error-card">
+            <div class="error-icon">⚠️</div>
+            <h2>Error Occurred</h2>
+            <p>{{ error }}</p>
+            <a href="/" class="btn-primary">Try Again</a>
+        </div>
+        {% else %}
+        <!-- Results Display -->
+        <div class="results-container">
+            <!-- Prediction Summary -->
+            <div class="prediction-summary {{ 'high-risk' if result.prediction == 'PCOS Detected' else 'low-risk' }}">
+                <div class="prediction-icon">
+                    {% if result.prediction == 'PCOS Detected' %}
+                    ⚠️
+                    {% else %}
+                    ✅
+                    {% endif %}
+                </div>
+                <h2>{{ result.prediction }}</h2>
+                <div class="probability-meter">
+                    <div class="probability-label">Probability: {{ result.probability }}%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ result.probability }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-grid">
+                <!-- Uploaded Image -->
+                <div class="card">
+                    <h3>Ultrasound Image</h3>
+                    <div class="result-image">
+                        <img src="data:image/png;base64,{{ result.image }}" alt="Ultrasound">
+                    </div>
+                </div>
+
+                <!-- Clinical Data -->
+                <div class="card">
+                    <h3>Clinical Parameters</h3>
+                    <div class="data-table">
+                        {% for key, value in result.clinical_data.items() %}
+                        <div class="data-row">
+                            <span class="data-label">{{ key }}:</span>
+                            <span class="data-value">{{ value }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Symptoms -->
+                {% if result.symptoms %}
+                <div class="card full-width">
+                    <h3>Reported Symptoms</h3>
+                    <div class="symptoms-text">
+                        {{ result.symptoms }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recommendations -->
+            <div class="card recommendations">
+                <h3>Recommendations</h3>
+                {% if result.prediction == 'PCOS Detected' %}
+                <ul>
+                    <li>👩‍⚕️ Consult with a gynecologist or endocrinologist</li>
+                    <li>📊 Consider additional hormonal tests</li>
+                    <li>🥗 Maintain a balanced diet and regular exercise</li>
+                    <li>💊 Discuss treatment options with healthcare provider</li>
+                    <li>📅 Regular follow-ups recommended</li>
+                </ul>
+                {% else %}
+                <ul>
+                    <li>✅ Continue regular health check-ups</li>
+                    <li>🥗 Maintain healthy lifestyle habits</li>
+                    <li>📝 Monitor menstrual cycle regularity</li>
+                    <li>🏃‍♀️ Regular exercise is beneficial</li>
+                </ul>
+                {% endif %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="/" class="btn-secondary">← New Prediction</a>
+                <button onclick="window.print()" class="btn-primary">🖨️ Print Results</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <style>
+        @media print {
+            .action-buttons, .header {
+                display: none;
+            }
+            .prediction-summary {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</body>
+</html>
