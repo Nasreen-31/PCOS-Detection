@@ -1,0 +1,2 @@
+The PCOS Detection Using Multimodal Deep Learning project focuses on identifying potential indicators of Polycystic Ovary Syndrome (PCOS) using a deep learning approach based on the ShuffleNet architecture.
+The project incorporates a multimodal deep learning approach to process relevant input data and perform classification. The trained model is integrated into a Flask-based web application, allowing users to interact with the system and view prediction results.
